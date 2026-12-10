@@ -15,16 +15,36 @@
   </style>
 </head>
 <body>
-  <div id="app">
+    <div id="app">
     <h1>After School Classes</h1>
 
-    <div class="lessons">
+    <!-- Cart button: only enabled when the cart has something -->
+    <button @click="showCart = !showCart" :disabled="cart.length === 0">
+      <i class="fa-solid fa-cart-shopping"></i>
+      {{ showCart ? 'Back to lessons' : 'Cart (' + cart.length + ')' }}
+    </button>
+
+    <!-- LESSON PAGE -->
+    <div v-if="!showCart" class="lessons">
       <div class="lesson" v-for="lesson in lessons" :key="lesson._id">
         <i :class="'fa-solid ' + icons[lesson.topic]"></i>
         <h3>{{ lesson.topic }}</h3>
         <p>Location: {{ lesson.location }}</p>
         <p>Price: £{{ lesson.price }}</p>
         <p>Spaces: {{ lesson.space }}</p>
+        <button @click="addToCart(lesson)" :disabled="lesson.space === 0">
+          Add to Cart
+        </button>
+      </div>
+    </div>
+
+    <!-- CART PAGE -->
+    <div v-else>
+      <h2>Shopping Cart</h2>
+      <div class="lesson" v-for="(item, index) in cart" :key="index">
+        <h3>{{ item.topic }}</h3>
+        <p>{{ item.location }} - £{{ item.price }}</p>
+        <button @click="removeFromCart(index)">Remove</button>
       </div>
     </div>
   </div>
@@ -36,6 +56,8 @@
       data() {
         return {
           lessons: [],
+          cart: [],
+          showCart: false,
           icons: {
             Math: 'fa-calculator', English: 'fa-book', Science: 'fa-flask',
             Music: 'fa-music', Art: 'fa-palette', Coding: 'fa-laptop-code',
@@ -45,10 +67,20 @@
         };
       },
       created() {
-        // GET all lessons from the back end (fetch with promises)
         fetch(API + '/lessons')
           .then(response => response.json())
           .then(data => { this.lessons = data; });
+      },
+      methods: {
+        addToCart(lesson) {
+          lesson.space--;          // one less space left
+          this.cart.push(lesson);  // add it to the cart
+        },
+        removeFromCart(index) {
+          this.cart[index].space++;   // give the space back
+          this.cart.splice(index, 1); // remove it from the cart
+          if (this.cart.length === 0) this.showCart = false;
+        }
       }
     }).mount('#app');
   </script>
