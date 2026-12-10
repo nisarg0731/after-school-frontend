@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>After School Classes</title>
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; background: #f4f6f8; }
+    .lessons { display: flex; flex-wrap: wrap; gap: 15px; }
+    .lesson { background: white; padding: 15px; border-radius: 8px; width: 200px; }
+    .lesson i { font-size: 40px; color: #2a6fdb; }
+    button { padding: 8px 12px; margin-top: 8px; cursor: pointer; }
+    button:disabled { cursor: not-allowed; opacity: 0.5; }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <h1>After School Classes</h1>
+
+    <div class="lessons">
+      <div class="lesson" v-for="lesson in lessons" :key="lesson._id">
+        <i :class="'fa-solid ' + icons[lesson.topic]"></i>
+        <h3>{{ lesson.topic }}</h3>
+        <p>Location: {{ lesson.location }}</p>
+        <p>Price: £{{ lesson.price }}</p>
+        <p>Spaces: {{ lesson.space }}</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API = 'https://m01046054-after-school.onrender.com';
+
+    Vue.createApp({
+      data() {
+        return {
+          lessons: [],
+          icons: {
+            Math: 'fa-calculator', English: 'fa-book', Science: 'fa-flask',
+            Music: 'fa-music', Art: 'fa-palette', Coding: 'fa-laptop-code',
+            Chess: 'fa-chess', Football: 'fa-futbol', Drama: 'fa-masks-theater',
+            French: 'fa-language'
+          }
+        };
+      },
+      created() {
+        // GET all lessons from the back end (fetch with promises)
+        fetch(API + '/lessons')
+          .then(response => response.json())
+          .then(data => { this.lessons = data; });
+      }
+    }).mount('#app');
+  </script>
+</body>
+</html>
