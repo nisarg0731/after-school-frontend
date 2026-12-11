@@ -26,6 +26,11 @@
     <!-- Order confirmation message -->
     <p v-if="message" style="color: green; font-weight: bold;">{{ message }}</p>
 
+        <!-- Search (results come from the back-end /search route) -->
+    <div v-if="!showCart" style="margin: 10px 0;">
+      <input v-model="search" @input="doSearch" placeholder="Search lessons...">
+    </div>
+
         <!-- Sort controls -->
     <div v-if="!showCart" style="margin: 10px 0;">
       Sort by:
@@ -85,6 +90,7 @@
           message: '',
                     sortBy: 'topic',
           sortOrder: 'asc',
+                    search: '',
           icons: {
             Math: 'fa-calculator', English: 'fa-book', Science: 'fa-flask',
             Music: 'fa-music', Art: 'fa-palette', Coding: 'fa-laptop-code',
@@ -113,6 +119,11 @@
           .then(data => { this.lessons = data; });
       },
       methods: {
+               doSearch() {
+          fetch(API + '/search?q=' + encodeURIComponent(this.search))
+            .then(response => response.json())
+            .then(data => { this.lessons = data; });
+        },
         addToCart(lesson) {
           lesson.space--;
           this.cart.push(lesson);
