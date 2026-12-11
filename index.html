@@ -15,14 +15,16 @@
   </style>
 </head>
 <body>
-    <div id="app">
+      <div id="app">
     <h1>After School Classes</h1>
 
-    <!-- Cart button: only enabled when the cart has something -->
     <button @click="showCart = !showCart" :disabled="cart.length === 0">
       <i class="fa-solid fa-cart-shopping"></i>
       {{ showCart ? 'Back to lessons' : 'Cart (' + cart.length + ')' }}
     </button>
+
+    <!-- Order confirmation message -->
+    <p v-if="message" style="color: green; font-weight: bold;">{{ message }}</p>
 
     <!-- LESSON PAGE -->
     <div v-if="!showCart" class="lessons">
@@ -46,6 +48,11 @@
         <p>{{ item.location }} - £{{ item.price }}</p>
         <button @click="removeFromCart(index)">Remove</button>
       </div>
+
+      <h2>Checkout</h2>
+      <p><input v-model="name" placeholder="Name (letters only)"></p>
+      <p><input v-model="phone" placeholder="Phone (numbers only)"></p>
+      <button @click="checkout" :disabled="!validForm">Checkout</button>
     </div>
   </div>
 
@@ -58,6 +65,9 @@
           lessons: [],
           cart: [],
           showCart: false,
+          name: '',
+          phone: '',
+          message: '',
           icons: {
             Math: 'fa-calculator', English: 'fa-book', Science: 'fa-flask',
             Music: 'fa-music', Art: 'fa-palette', Coding: 'fa-laptop-code',
@@ -66,6 +76,12 @@
           }
         };
       },
+      computed: {
+        // true only when name is letters only AND phone is numbers only
+        validForm() {
+          return /^[A-Za-z ]+$/.test(this.name) && /^[0-9]+$/.test(this.phone);
+        }
+      },
       created() {
         fetch(API + '/lessons')
           .then(response => response.json())
@@ -73,13 +89,47 @@
       },
       methods: {
         addToCart(lesson) {
-          lesson.space--;          // one less space left
-          this.cart.push(lesson);  // add it to the cart
+          lesson.space--;
+          this.cart.push(lesson);
+          this.message = '';
         },
         removeFromCart(index) {
-          this.cart[index].space++;   // give the space back
-          this.cart.splice(index, 1); // remove it from the cart
+          this.cart[index].space++;
+          this.cart.splice(index, 1);
           if (this.cart.length === 0) this.showCart = false;
+        },
+        checkout() {
+          const order = {
+            name: this.name,
+            phone: this.phone,
+            lessonIDs: this.cart.map(lesson => lesson._id),
+            spaces: this.cart.length
+          };
+
+          // 1) POST: save the new order
+          fetch(API + '/orders', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(order)
+          })
+            .then(response => response.json())
+            .then(() => {
+              // 2) PUT: update the spaces of each lesson that was bought
+              const boughtLessons = [...new Set(this.cart)];
+              boughtLessons.forEach(lesson => {
+                fetch(API + '/lessons/' + lesson._id, {
+                  method: 'PUT',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ space: lesson.space })
+                });
+              });
+
+              this.message = 'Thank you ' + this.name + ', your order has been submitted!';
+              this.cart = [];
+              this.name = '';
+              this.phone = '';
+              this.showCart = false;
+            });
         }
       }
     }).mount('#app');
