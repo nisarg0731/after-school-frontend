@@ -5,14 +5,63 @@
     <title>After School Classes - Book Lessons</title>
   <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-  <style>
-    body { font-family: Arial, sans-serif; margin: 20px; background: #f4f6f8; }
-        h1 { color: #2a6fdb; }
-    .lessons { display: flex; flex-wrap: wrap; gap: 15px; }
-    .lesson { background: white; padding: 15px; border-radius: 8px; width: 200px; }
-    .lesson i { font-size: 40px; color: #2a6fdb; }
-    button { padding: 8px 12px; margin-top: 8px; cursor: pointer; }
-    button:disabled { cursor: not-allowed; opacity: 0.5; }
+    <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: 'Segoe UI', Arial, sans-serif; background: #f3f5fb; color: #1f2937; }
+
+    /* Top bar */
+    header { background: linear-gradient(135deg, #2a6fdb, #5b8def); color: white; padding: 18px 32px;
+             display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 8px rgba(0,0,0,.15); }
+    header h1 { margin: 0; font-size: 26px; }
+    main { max-width: 1200px; margin: 0 auto; padding: 24px; }
+
+    /* Buttons */
+    .btn { border: none; border-radius: 8px; padding: 10px 16px; font-size: 15px; cursor: pointer;
+           background: #2a6fdb; color: white; transition: background .2s; }
+    .btn:hover:not(:disabled) { background: #1d56b3; }
+    .btn:disabled { background: #b8c2d6; cursor: not-allowed; }
+    .cart-btn { background: white; color: #2a6fdb; font-weight: bold; }
+    .cart-btn:hover:not(:disabled) { background: #e8efff; }
+    .cart-btn:disabled { background: rgba(255,255,255,.5); color: #2a6fdb; }
+    .remove { background: #ef4444; }
+    .remove:hover:not(:disabled) { background: #dc2626; }
+
+    /* Search + sort bar */
+    .toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; background: white; padding: 14px 18px;
+               border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.08); margin-bottom: 20px; }
+    .toolbar input, .toolbar select, .form input { padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 15px; }
+    .toolbar input { flex: 1; min-width: 200px; }
+
+    /* Lesson cards */
+    .lessons { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; }
+    .lesson { background: white; border-radius: 14px; padding: 20px; box-shadow: 0 1px 4px rgba(0,0,0,.08);
+              display: flex; flex-direction: column; transition: transform .2s, box-shadow .2s; }
+    .lesson:hover { transform: translateY(-4px); box-shadow: 0 8px 18px rgba(0,0,0,.12); }
+    .icon { width: 64px; height: 64px; border-radius: 50%; background: #e8efff; display: flex;
+            align-items: center; justify-content: center; margin-bottom: 12px; }
+    .icon i { font-size: 28px; color: #2a6fdb; }
+    .icon.small { width: 44px; height: 44px; margin: 0; }
+    .icon.small i { font-size: 20px; }
+    .lesson h3 { margin: 0 0 8px; }
+    .lesson p { margin: 4px 0; color: #4b5563; }
+    .price { font-size: 20px; font-weight: bold; color: #1f2937 !important; }
+    .spaces { align-self: flex-start; padding: 3px 10px; border-radius: 20px; font-size: 13px; font-weight: bold;
+              background: #dcfce7; color: #166534; margin: 8px 0 14px; }
+    .spaces.low { background: #fef3c7; color: #92400e; }
+    .spaces.none { background: #fee2e2; color: #991b1b; }
+    .lesson .btn { margin-top: auto; width: 100%; }
+
+    /* Messages, cart, checkout */
+    .message { background: #dcfce7; color: #166534; padding: 12px 16px; border-radius: 10px; font-weight: bold; }
+    .cart-layout { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; }
+    @media (max-width: 800px) { .cart-layout { grid-template-columns: 1fr; } }
+    .cart-item { background: white; border-radius: 12px; padding: 14px 18px; display: flex; align-items: center;
+                 gap: 14px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+    .cart-item .info { flex: 1; }
+    .panel { background: white; border-radius: 12px; padding: 20px; box-shadow: 0 1px 4px rgba(0,0,0,.08); align-self: start; }
+    .form input { width: 100%; margin-bottom: 12px; }
+    .total { font-size: 22px; font-weight: bold; margin: 0 0 16px; }
+    footer { text-align: center; color: #6b7280; padding: 24px; }
   </style>
 </head>
 <body>
