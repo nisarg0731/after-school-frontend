@@ -26,9 +26,24 @@
     <!-- Order confirmation message -->
     <p v-if="message" style="color: green; font-weight: bold;">{{ message }}</p>
 
+        <!-- Sort controls -->
+    <div v-if="!showCart" style="margin: 10px 0;">
+      Sort by:
+      <select v-model="sortBy">
+        <option value="topic">Subject</option>
+        <option value="location">Location</option>
+        <option value="price">Price</option>
+        <option value="space">Spaces</option>
+      </select>
+      <select v-model="sortOrder">
+        <option value="asc">Ascending</option>
+        <option value="desc">Descending</option>
+      </select>
+    </div>
+
     <!-- LESSON PAGE -->
     <div v-if="!showCart" class="lessons">
-      <div class="lesson" v-for="lesson in lessons" :key="lesson._id">
+      <div class="lesson" v-for="lesson in sortedLessons" :key="lesson._id">
         <i :class="'fa-solid ' + icons[lesson.topic]"></i>
         <h3>{{ lesson.topic }}</h3>
         <p>Location: {{ lesson.location }}</p>
@@ -68,6 +83,8 @@
           name: '',
           phone: '',
           message: '',
+                    sortBy: 'topic',
+          sortOrder: 'asc',
           icons: {
             Math: 'fa-calculator', English: 'fa-book', Science: 'fa-flask',
             Music: 'fa-music', Art: 'fa-palette', Coding: 'fa-laptop-code',
@@ -80,6 +97,14 @@
         // true only when name is letters only AND phone is numbers only
         validForm() {
           return /^[A-Za-z ]+$/.test(this.name) && /^[0-9]+$/.test(this.phone);
+        },
+                sortedLessons() {
+          return [...this.lessons].sort((a, b) => {
+            let result = 0;
+            if (a[this.sortBy] > b[this.sortBy]) result = 1;
+            if (a[this.sortBy] < b[this.sortBy]) result = -1;
+            return this.sortOrder === 'asc' ? result : -result;
+          });
         }
       },
       created() {
