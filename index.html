@@ -69,6 +69,8 @@
         <button @click="removeFromCart(index)">Remove</button>
       </div>
 
+      <p><strong>Total: £{{ cartTotal }}</strong></p>
+      
       <h2>Checkout</h2>
       <p><input v-model="name" placeholder="Name (letters only)"></p>
       <p><input v-model="phone" placeholder="Phone (numbers only)"></p>
@@ -111,6 +113,9 @@
             if (a[this.sortBy] < b[this.sortBy]) result = -1;
             return this.sortOrder === 'asc' ? result : -result;
           });
+        }
+                cartTotal() {
+          return this.cart.reduce((total, item) => total + item.price, 0);
         }
       },
       created() {
